@@ -17,6 +17,7 @@
     --done-text: #6b7a68;
     --carry-bg: #fff8ea;
     --carry-text: #96731c;
+    --overdue: #d5453f;
   }
   * { box-sizing: border-box; }
   body {
@@ -26,9 +27,21 @@
     color: var(--text);
     padding: 16px;
   }
-  .wrap {
-    max-width: 640px;
+  .app-layout {
+    max-width: 980px;
     margin: 0 auto;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .main-col {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  .calendar-col {
+    flex: 0 0 260px;
+    width: 260px;
   }
   header {
     display: flex;
@@ -102,26 +115,106 @@
     margin-bottom: 10px;
   }
 
-  /* タグフィルタ */
-  .tag-filter {
+  /* エリア */
+  .area-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .area-header span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .area-manage-btn {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .area-filter {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
     margin-bottom: 12px;
+    align-items: center;
   }
-  .tag-chip {
+  .area-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
+    border-radius: 999px;
+    padding: 4px 10px 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+  }
+  .area-chip.hidden-area {
+    opacity: 0.4;
+  }
+  .area-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .area-chip .area-name[contenteditable="true"] {
+    outline: 1px dashed var(--accent);
+    border-radius: 4px;
+    padding: 0 2px;
+    cursor: text;
+  }
+  .area-del-btn {
+    border: none;
+    background: var(--overdue);
+    color: #fff;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    font-size: 10px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .area-add-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px dashed var(--border);
+    background: none;
+    color: var(--muted);
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 12px;
     cursor: pointer;
   }
-  .tag-chip.active {
+  .area-add-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .area-add-form input {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    width: 100px;
+  }
+  .area-add-form button {
+    border: none;
     background: var(--accent);
-    border-color: var(--accent);
     color: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
   }
 
   .add-form {
@@ -172,6 +265,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 12px;
+    border-left: 4px solid var(--area-color, var(--border));
   }
   li.task.done {
     background: var(--done-bg);
@@ -226,13 +320,24 @@
     background: var(--card);
     color: var(--text);
   }
-  .tag-badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--accent-bg);
-    color: var(--accent);
-    white-space: nowrap;
+  .deadline-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .deadline-wrap input[type="date"] {
+    font-size: 12px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+  }
+  .deadline-wrap.overdue {
+    color: var(--overdue);
+    font-weight: 600;
   }
   .task-time {
     display: flex;
@@ -321,6 +426,90 @@
     text-align: right;
   }
 
+  /* カレンダー */
+  .calendar-widget {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    position: sticky;
+    top: 16px;
+  }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .cal-header button {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+  }
+  .cal-month-label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .cal-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    padding: 2px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    border: 1px solid transparent;
+  }
+  .cal-cell:hover {
+    background: var(--bg);
+  }
+  .cal-cell.other-month {
+    color: var(--muted);
+    opacity: 0.45;
+  }
+  .cal-cell.today {
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .cal-cell.selected {
+    background: var(--accent-bg);
+  }
+  .cal-bars {
+    display: flex;
+    gap: 1px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cal-bar {
+    width: 8px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .cal-more {
+    font-size: 8px;
+    color: var(--muted);
+  }
+
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #1c1c1e;
@@ -343,48 +532,70 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>タスク管理</h1>
-  </header>
+<div class="app-layout">
+  <div class="main-col">
+    <header>
+      <h1>タスク管理</h1>
+    </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabDayBtn" data-tab="day">タスク</button>
-    <button class="tab-btn" id="tabHistoryBtn" data-tab="history">履歴</button>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabDayBtn" data-tab="day">タスク</button>
+      <button class="tab-btn" id="tabHistoryBtn" data-tab="history">履歴</button>
+    </div>
+
+    <section id="dayView">
+      <div class="date-nav">
+        <button class="nav-arrow" id="prevDayBtn">◀</button>
+        <div class="date-label" id="dateLabel"></div>
+        <button class="nav-arrow" id="nextDayBtn">▶</button>
+        <button class="today-jump" id="todayJumpBtn" style="display:none;">今日</button>
+      </div>
+      <div class="summary" id="summary"></div>
+
+      <div class="area-header">
+        <span>エリア</span>
+        <button type="button" class="area-manage-btn" id="areaManageBtn">✎ 編集</button>
+      </div>
+      <div class="area-filter" id="areaFilter"></div>
+
+      <form class="add-form" id="addForm">
+        <input type="text" id="newTaskInput" placeholder="タスクを入力..." autocomplete="off">
+        <select id="newTaskArea"></select>
+        <button type="submit">追加</button>
+      </form>
+
+      <ul id="list"></ul>
+      <div class="empty" id="emptyMsg" style="display:none;">タスクはありません。上から追加してください。</div>
+    </section>
+
+    <section id="historyView" style="display:none;">
+      <div id="historyList"></div>
+      <div class="empty" id="historyEmptyMsg" style="display:none;">まだ過去の記録がありません。</div>
+    </section>
   </div>
 
-  <section id="dayView">
-    <div class="date-nav">
-      <button class="nav-arrow" id="prevDayBtn">◀</button>
-      <div class="date-label" id="dateLabel"></div>
-      <button class="nav-arrow" id="nextDayBtn">▶</button>
-      <button class="today-jump" id="todayJumpBtn" style="display:none;">今日</button>
+  <div class="calendar-col">
+    <div class="calendar-widget">
+      <div class="cal-header">
+        <button type="button" id="calPrevBtn">◀</button>
+        <span class="cal-month-label" id="calMonthLabel"></span>
+        <button type="button" id="calNextBtn">▶</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
     </div>
-    <div class="summary" id="summary"></div>
-
-    <div class="tag-filter" id="tagFilter"></div>
-
-    <form class="add-form" id="addForm">
-      <input type="text" id="newTaskInput" placeholder="タスクを入力..." autocomplete="off">
-      <select id="newTaskTag"></select>
-      <button type="submit">追加</button>
-    </form>
-
-    <ul id="list"></ul>
-    <div class="empty" id="emptyMsg" style="display:none;">タスクはありません。上から追加してください。</div>
-  </section>
-
-  <section id="historyView" style="display:none;">
-    <div id="historyList"></div>
-    <div class="empty" id="historyEmptyMsg" style="display:none;">まだ過去の記録がありません。</div>
-  </section>
+  </div>
 </div>
 
 <script>
-const STORAGE_KEY = "simple-task-manager.tasks";
+const TASKS_KEY = "simple-task-manager.tasks";
+const AREAS_KEY = "simple-task-manager.areas";
 const STATUS_LABELS = { todo: "未着手", doing: "進行中", done: "完了" };
-const TAGS = ["日課", "打ち合わせ予定", "作業", "連絡", "その他"];
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+const PALETTE = ["#4f7cff", "#f2994a", "#27ae60", "#eb5757", "#9b51e0", "#17a2b8", "#c9971e", "#6d4c41"];
+const DEFAULT_AREA_NAMES = ["日課", "打ち合わせ予定", "作業", "連絡", "その他"];
 
 /* ---------- 日付ユーティリティ（ローカル時刻基準） ---------- */
 function toDateKey(d) {
@@ -412,38 +623,92 @@ function formatDateShort(dateKey) {
   return `${m}/${d}`;
 }
 
-/* ---------- ストレージ ---------- */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/* ---------- エリアのストレージ ---------- */
+function loadAreas() {
+  try {
+    const raw = localStorage.getItem(AREAS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map(a => ({
+          id: a.id,
+          name: a.name,
+          color: a.color || PALETTE[0],
+          visible: a.visible !== false
+        }));
+      }
+    }
+  } catch (e) { /* fall through to defaults */ }
+  return DEFAULT_AREA_NAMES.map((name, i) => ({
+    id: uid(),
+    name,
+    color: PALETTE[i % PALETTE.length],
+    visible: true
+  }));
+}
+function saveAreas() {
+  localStorage.setItem(AREAS_KEY, JSON.stringify(areas));
+}
+
+let areas = loadAreas();
+
+function getArea(areaId) {
+  return areas.find(a => a.id === areaId) || areas[0];
+}
+function isAreaVisible(areaId) {
+  const area = areas.find(a => a.id === areaId);
+  return area ? area.visible : true;
+}
+
+/* ---------- タスクのストレージ ---------- */
 function loadTasks() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(TASKS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    // 旧データ互換: 欠けているフィールドを補う
-    return parsed.map(t => ({
-      id: t.id,
-      text: t.text,
-      status: t.status || "todo",
-      note: t.note || "",
-      tag: TAGS.includes(t.tag) ? t.tag : "その他",
-      date: t.date || todayKey(),
-      createdAt: t.createdAt || Date.now(),
-      timeSpentSeconds: typeof t.timeSpentSeconds === "number" ? t.timeSpentSeconds : 0,
-      timerStartedAt: t.timerStartedAt || null
-    }));
+    return parsed.map(t => {
+      let areaId = t.areaId;
+      if (!areaId) {
+        // 旧データ（タグ文字列）からの移行
+        const matched = areas.find(a => a.name === t.tag);
+        areaId = matched ? matched.id : areas[0].id;
+      }
+      return {
+        id: t.id,
+        text: t.text,
+        status: t.status || "todo",
+        note: t.note || "",
+        areaId,
+        date: t.date || todayKey(),
+        deadline: t.deadline || null,
+        createdAt: t.createdAt || Date.now(),
+        timeSpentSeconds: typeof t.timeSpentSeconds === "number" ? t.timeSpentSeconds : 0,
+        timerStartedAt: t.timerStartedAt || null
+      };
+    });
   } catch (e) {
     return [];
   }
 }
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
 }
 
 let tasks = loadTasks();
 let currentTab = "day";
 let currentDate = todayKey();
-let activeTag = null;
+let areaManageMode = false;
+let calendarViewMonth = monthKeyFromDate(currentDate);
 
-function uid() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function monthKeyFromDate(dateKey) {
+  const [y, m] = dateKey.split("-").map(Number);
+  return { year: y, month: m - 1 };
+}
+function syncCalendarToCurrentDate() {
+  calendarViewMonth = monthKeyFromDate(currentDate);
 }
 
 /* ---------- 時間フォーマット ---------- */
@@ -482,17 +747,14 @@ function toggleTimer(task) {
   render();
 }
 
-/* ---------- タスク取得（繰り越し込み） ---------- */
+/* ---------- タスク取得（繰り越し込み・エリア表示フィルタ込み） ---------- */
 function getTasksForDate(dateKey) {
   let result = tasks.filter(t => t.date === dateKey);
   if (dateKey === todayKey()) {
     const carried = tasks.filter(t => t.date < dateKey && t.status !== "done");
     result = result.concat(carried);
   }
-  if (activeTag) {
-    result = result.filter(t => t.tag === activeTag);
-  }
-  return result;
+  return result.filter(t => isAreaVisible(t.areaId));
 }
 
 /* ---------- タブ切り替え ---------- */
@@ -506,39 +768,109 @@ function switchTab(tab) {
 }
 function goToDate(dateKey) {
   currentDate = dateKey;
+  syncCalendarToCurrentDate();
   switchTab("day");
 }
 
-/* ---------- タグ選択肢の描画 ---------- */
-function renderTagOptions(selectEl, selected) {
+/* ---------- エリア選択肢（select）の描画 ---------- */
+function renderAreaOptions(selectEl, selectedId) {
   selectEl.innerHTML = "";
-  for (const tag of TAGS) {
+  for (const area of areas) {
     const opt = document.createElement("option");
-    opt.value = tag;
-    opt.textContent = tag;
-    if (tag === selected) opt.selected = true;
+    opt.value = area.id;
+    opt.textContent = area.name;
+    if (area.id === selectedId) opt.selected = true;
     selectEl.appendChild(opt);
   }
 }
-renderTagOptions(document.getElementById("newTaskTag"), "作業");
 
-function renderTagFilter() {
-  const el = document.getElementById("tagFilter");
+/* ---------- エリアフィルタ（表示/非表示チップ）の描画 ---------- */
+function renderAreaFilter() {
+  const el = document.getElementById("areaFilter");
   el.innerHTML = "";
-  const allChip = document.createElement("button");
-  allChip.type = "button";
-  allChip.className = "tag-chip" + (activeTag === null ? " active" : "");
-  allChip.textContent = "すべて";
-  allChip.addEventListener("click", () => { activeTag = null; render(); });
-  el.appendChild(allChip);
 
-  for (const tag of TAGS) {
+  for (const area of areas) {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = "tag-chip" + (activeTag === tag ? " active" : "");
-    chip.textContent = tag;
-    chip.addEventListener("click", () => { activeTag = tag; render(); });
+    chip.className = "area-chip" + (area.visible ? "" : " hidden-area");
+
+    const dot = document.createElement("span");
+    dot.className = "area-dot";
+    dot.style.background = area.color;
+    chip.appendChild(dot);
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "area-name";
+    nameEl.textContent = area.name;
+    if (areaManageMode) {
+      nameEl.contentEditable = "true";
+      nameEl.addEventListener("click", (e) => e.stopPropagation());
+      nameEl.addEventListener("blur", () => {
+        const val = nameEl.textContent.trim();
+        if (val && val !== area.name) {
+          area.name = val;
+          saveAreas();
+          render();
+        }
+      });
+    }
+    chip.appendChild(nameEl);
+
+    if (areaManageMode) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "area-del-btn";
+      delBtn.textContent = "×";
+      delBtn.title = "エリアを削除";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (areas.length <= 1) {
+          alert("最後の1つのエリアは削除できません。");
+          return;
+        }
+        if (!confirm(`「${area.name}」を削除しますか？このエリアのタスクは残りの最初のエリアに移動します。`)) return;
+        const fallback = areas.find(a => a.id !== area.id);
+        for (const t of tasks) {
+          if (t.areaId === area.id) t.areaId = fallback.id;
+        }
+        areas = areas.filter(a => a.id !== area.id);
+        saveAreas();
+        saveTasks();
+        render();
+      });
+      chip.appendChild(delBtn);
+    }
+
+    chip.addEventListener("click", () => {
+      if (areaManageMode) return;
+      area.visible = !area.visible;
+      saveAreas();
+      render();
+    });
+
     el.appendChild(chip);
+  }
+
+  if (areaManageMode) {
+    const addForm = document.createElement("form");
+    addForm.className = "area-add-form";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "新しいエリア";
+    const addBtn = document.createElement("button");
+    addBtn.type = "submit";
+    addBtn.textContent = "追加";
+    addForm.appendChild(input);
+    addForm.appendChild(addBtn);
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input.value.trim();
+      if (!val) return;
+      areas.push({ id: uid(), name: val, color: PALETTE[areas.length % PALETTE.length], visible: true });
+      saveAreas();
+      render();
+    });
+    el.appendChild(addForm);
   }
 }
 
@@ -547,7 +879,9 @@ function renderDayView() {
   document.getElementById("dateLabel").textContent = formatDateLabel(currentDate);
   document.getElementById("todayJumpBtn").style.display = currentDate === todayKey() ? "none" : "inline-block";
 
-  renderTagFilter();
+  document.getElementById("areaManageBtn").textContent = areaManageMode ? "完了" : "✎ 編集";
+  renderAreaFilter();
+  renderAreaOptions(document.getElementById("newTaskArea"), areas[0].id);
 
   const list = document.getElementById("list");
   const emptyMsg = document.getElementById("emptyMsg");
@@ -575,11 +909,16 @@ function renderDayView() {
   summary.textContent = total === 0
     ? ""
     : `完了 ${done} / ${total} 件　・　合計時間 ${formatDuration(totalSeconds)}`;
+
+  renderCalendar();
 }
 
 function renderTask(task, viewingDate) {
+  const area = getArea(task.areaId);
+
   const li = document.createElement("li");
   li.className = "task" + (task.status === "done" ? " done" : "") + (task.date !== viewingDate ? " carried" : "");
+  li.style.setProperty("--area-color", area.color);
   li.dataset.id = task.id;
 
   if (task.date !== viewingDate) {
@@ -651,13 +990,29 @@ function renderTask(task, viewingDate) {
     render();
   });
 
-  const tagSelect = document.createElement("select");
-  renderTagOptions(tagSelect, task.tag);
-  tagSelect.addEventListener("change", () => {
-    task.tag = tagSelect.value;
+  const areaSelect = document.createElement("select");
+  renderAreaOptions(areaSelect, task.areaId);
+  areaSelect.addEventListener("change", () => {
+    task.areaId = areaSelect.value;
     saveTasks();
     render();
   });
+
+  const deadlineWrap = document.createElement("div");
+  const isOverdue = task.deadline && task.status !== "done" && task.deadline < todayKey();
+  deadlineWrap.className = "deadline-wrap" + (isOverdue ? " overdue" : "");
+  const deadlineLabel = document.createElement("span");
+  deadlineLabel.textContent = "締切";
+  const deadlineInput = document.createElement("input");
+  deadlineInput.type = "date";
+  deadlineInput.value = task.deadline || "";
+  deadlineInput.addEventListener("change", () => {
+    task.deadline = deadlineInput.value || null;
+    saveTasks();
+    render();
+  });
+  deadlineWrap.appendChild(deadlineLabel);
+  deadlineWrap.appendChild(deadlineInput);
 
   const timeWrap = document.createElement("div");
   timeWrap.className = "task-time";
@@ -692,7 +1047,8 @@ function renderTask(task, viewingDate) {
   timeWrap.appendChild(timeUnit);
 
   meta.appendChild(statusSelect);
-  meta.appendChild(tagSelect);
+  meta.appendChild(areaSelect);
+  meta.appendChild(deadlineWrap);
   meta.appendChild(timeWrap);
 
   const note = document.createElement("textarea");
@@ -740,13 +1096,14 @@ function renderHistoryView() {
   container.innerHTML = "";
 
   const today = todayKey();
-  const dateSet = new Set(tasks.filter(t => t.date < today).map(t => t.date));
+  const visibleTasks = tasks.filter(t => isAreaVisible(t.areaId));
+  const dateSet = new Set(visibleTasks.filter(t => t.date < today).map(t => t.date));
   const dates = [...dateSet].sort((a, b) => (a < b ? 1 : -1));
 
   emptyMsg.style.display = dates.length === 0 ? "block" : "none";
 
   for (const dateKey of dates) {
-    const items = tasks.filter(t => t.date === dateKey);
+    const items = visibleTasks.filter(t => t.date === dateKey);
     const done = items.filter(t => t.status === "done").length;
     const totalSeconds = items.reduce((sum, t) => sum + liveSeconds(t), 0);
 
@@ -766,6 +1123,67 @@ function renderHistoryView() {
     row.appendChild(statsEl);
     container.appendChild(row);
   }
+
+  renderCalendar();
+}
+
+/* ---------- カレンダー描画 ---------- */
+function renderCalendar() {
+  const { year, month } = calendarViewMonth;
+  document.getElementById("calMonthLabel").textContent = `${year}年${month + 1}月`;
+
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+
+  const firstDay = new Date(year, month, 1);
+  const startWeekday = firstDay.getDay();
+  const gridStart = new Date(year, month, 1 - startWeekday);
+  const today = todayKey();
+
+  for (let i = 0; i < 42; i++) {
+    const cellDate = new Date(gridStart);
+    cellDate.setDate(gridStart.getDate() + i);
+    const cellKey = toDateKey(cellDate);
+    const inMonth = cellDate.getMonth() === month;
+
+    const cell = document.createElement("div");
+    cell.className = "cal-cell"
+      + (inMonth ? "" : " other-month")
+      + (cellKey === today ? " today" : "")
+      + (cellKey === currentDate ? " selected" : "");
+    cell.addEventListener("click", () => goToDate(cellKey));
+
+    const num = document.createElement("div");
+    num.textContent = cellDate.getDate();
+    cell.appendChild(num);
+
+    const deadlineAreaIds = [...new Set(
+      tasks
+        .filter(t => t.deadline === cellKey && t.status !== "done" && isAreaVisible(t.areaId))
+        .map(t => t.areaId)
+    )];
+
+    if (deadlineAreaIds.length > 0) {
+      const bars = document.createElement("div");
+      bars.className = "cal-bars";
+      const shown = deadlineAreaIds.slice(0, 4);
+      for (const areaId of shown) {
+        const bar = document.createElement("span");
+        bar.className = "cal-bar";
+        bar.style.background = getArea(areaId).color;
+        bars.appendChild(bar);
+      }
+      if (deadlineAreaIds.length > shown.length) {
+        const more = document.createElement("span");
+        more.className = "cal-more";
+        more.textContent = `+${deadlineAreaIds.length - shown.length}`;
+        bars.appendChild(more);
+      }
+      cell.appendChild(bars);
+    }
+
+    grid.appendChild(cell);
+  }
 }
 
 /* ---------- 全体描画 ---------- */
@@ -783,21 +1201,44 @@ document.getElementById("tabHistoryBtn").addEventListener("click", () => switchT
 
 document.getElementById("prevDayBtn").addEventListener("click", () => {
   currentDate = addDays(currentDate, -1);
+  syncCalendarToCurrentDate();
   render();
 });
 document.getElementById("nextDayBtn").addEventListener("click", () => {
   currentDate = addDays(currentDate, 1);
+  syncCalendarToCurrentDate();
   render();
 });
 document.getElementById("todayJumpBtn").addEventListener("click", () => {
   currentDate = todayKey();
+  syncCalendarToCurrentDate();
   render();
+});
+
+document.getElementById("areaManageBtn").addEventListener("click", () => {
+  areaManageMode = !areaManageMode;
+  render();
+});
+
+document.getElementById("calPrevBtn").addEventListener("click", () => {
+  let { year, month } = calendarViewMonth;
+  month -= 1;
+  if (month < 0) { month = 11; year -= 1; }
+  calendarViewMonth = { year, month };
+  renderCalendar();
+});
+document.getElementById("calNextBtn").addEventListener("click", () => {
+  let { year, month } = calendarViewMonth;
+  month += 1;
+  if (month > 11) { month = 0; year += 1; }
+  calendarViewMonth = { year, month };
+  renderCalendar();
 });
 
 document.getElementById("addForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = document.getElementById("newTaskInput");
-  const tagSelect = document.getElementById("newTaskTag");
+  const areaSelect = document.getElementById("newTaskArea");
   const val = input.value.trim();
   if (val === "") return;
   tasks.push({
@@ -805,8 +1246,9 @@ document.getElementById("addForm").addEventListener("submit", (e) => {
     text: val,
     status: "todo",
     note: "",
-    tag: tagSelect.value,
+    areaId: areaSelect.value,
     date: currentDate,
+    deadline: null,
     createdAt: Date.now(),
     timeSpentSeconds: 0,
     timerStartedAt: null
